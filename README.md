@@ -32,6 +32,17 @@ RTL, timing constraints, RTL-to-GDSII physical design flow, and post-layout veri
 
 ![Async FIFO Sky130 GDSII Layout](docs/layout.png)
 
+### Post-Layout Waveforms (GTKWave)
+
+**1. Full/Empty Boundary, Hardened Reset & Overflow Protection (`0–1120 ns`)**  
+Shows `wfull` and `rempty` asserting during async reset, clean post-reset `wfull` release, 16-word fill (`00`–`0F`), overflow write rejection (`EE` ignored while `wfull = 1`), and complete 16-word drain.
+
+![Post-Layout GLS Boundary Waveform](docs/gtkwave_boundary.png)
+
+**2. Asynchronous Clock Ratio & Backpressure (`wclk = 50 MHz`, `rclk = 16.7 MHz`)**  
+Shows 3:1 mismatched asynchronous clocks, 2-FF `wptr` synchronization latency before `rempty` deassertion, ordered FWFT readout (`81, 63, 8D, 01, 76, 8C, 12, E8`), and `wfull` throttling the faster writer.
+
+![Post-Layout GLS Async Ratio Waveform](docs/gtkwave_async.png)
 ## File Structure
 
 - `async_fifo.v` — Production-hardened RTL (`async_fifo`, `rst_sync`, `cdc_sync`, `fifomem`, `wptr_full`, `rptr_empty`).
@@ -39,6 +50,8 @@ RTL, timing constraints, RTL-to-GDSII physical design flow, and post-layout veri
 - `tb_async_fifo.v` — Self-checking Verilog-2005 testbench with circular-buffer scoreboard (compatible with both RTL and flattened Sky130 gate-level netlists).
 - `librelane_flow.ipynb` — Reproducible Google Colab notebook running the full RTL-to-GDSII flow, signoff audit, and post-layout simulation.
 - `docs/layout.png` — Final routed and filled Sky130 GDSII layout snapshot from KLayout.
+- `docs/gtkwave_boundary.png` — Post-layout GLS GTKWave capture of reset, full/empty boundaries, and overflow protection.
+- `docs/gtkwave_async.png` — Post-layout GLS GTKWave capture under 3:1 asynchronous write/read clocks.
 ---
 
 ## RTL-to-GDSII Flow (LibreLane)
